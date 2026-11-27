@@ -1,17 +1,8 @@
 # Tarea 8 · Formulario de inscripción
 
-**Autor:** [Tu nombre y apellidos] · Desarrollo Web en Entorno Cliente (DWEC) · 2.º DAW · Curso 2026-27
+**Autor:** Jonatan Carvajal Reynaga · Desarrollo Web en Entorno Cliente (DWEC) · 2.º DAW · Curso 2026-27
 
-> **Plantilla de la tarea 8.** Cómo usarla:
->
-> 1. Copia esta carpeta en tu repositorio de DWEC y cámbiale el nombre a `tema08`.
-> 2. Esta vez el formulario lo maquetas tú: `index.html` solo trae el primer campo, «nombre», como modelo. Los `id` que usa el JavaScript están en el enunciado.
-> 3. `js/app.js` trae `mostrarError()` hecha y el resto con `TODO`; `js/recibido.js`, la lectura de un dato como modelo.
-> 4. Flechas en los callbacks y, dentro de ellos, `e.target` en vez de `this`. Nada de `alert()`.
-> 5. Sustituye las imágenes de `capturas/` por las tuyas, **con el mismo nombre**.
-> 6. Todo lo que va entre [corchetes] es un hueco: cámbialo por lo tuyo. Al terminar, borra este aviso.
-
-[Una o dos líneas: qué hay en esta carpeta y cómo se ve. Por ejemplo: abrir la carpeta en VS Code, pulsar **Go Live** y probar el formulario con la consola abierta (F12).]
+En esta carpeta está la práctica del Tema 8. Se abre index.html con Live Server desde VS Code para probar el formulario, sus validaciones, los eventos y el envío por GET.
 
 ## Capturas
 
@@ -19,40 +10,46 @@
 
 <img src="capturas/a-pagina.png" alt="El formulario vacío con mi nombre en la navbar" width="600">
 
-[Tu nombre y el formulario completo, con sus dos fieldset.]
+Se ve mi nombre en la navbar y el formulario con sus dos fieldset: Tus datos y Tu inscripción.
 
 ### b) Ejercicio 2: el mensaje del navegador
 
 <img src="capturas/b-ej2-navegador.png" alt="El mensaje del navegador sobre un campo" width="600">
 
-[Qué campo falla y qué dice el navegador. Qué pasó al quitar un required desde F12 y por qué hay que validar también en el servidor.]
+En el ejercicio 2, al enviar el formulario vacío, el navegador muestra «Completa este campo» sobre el nombre. Si se elimina el atributo `required` del nombre desde F12, ese campo deja de ser obligatorio y el navegador continúa comprobando los demás. Esto demuestra que las restricciones del cliente se pueden modificar y que también es necesario validar en el servidor.
 
 ### c) Ejercicio 3: lo que llega por GET
 
 <img src="capturas/c-ej3-recibido.png" alt="recibido.html con los datos en la URL y en una tabla" width="600">
 
-[Con la barra de direcciones a la vista. Qué viaja en la URL, qué campo no llega y por qué nunca mandarías una contraseña por GET.]
+En la página de confirmación se muestran los nueve datos enviados por GET, tanto en la cadena de consulta como en una tabla generada con `URLSearchParams`. El campo «Repite el correo» no llega porque no tiene el atributo `name`. No enviaría contraseñas por GET porque podrían quedar visibles en la URL y en el historial del navegador.
 
 ### d) Ejercicio 4: los errores, junto a cada campo
 
 ![Los errores debajo de cada campo](capturas/d-ej4-errores.png)
 
-[Al menos cuatro errores distintos y de dónde sale cada mensaje.]
+Se muestran mensajes de error debajo del nombre vacío, los correos con formato incorrecto, el teléfono con menos de nueve cifras, la fecha de nacimiento vacía y la modalidad sin seleccionar. Los mensajes se eligen según `validity` y se muestran con `mostrarError()`.
 
 ### e) Ejercicios 5 y 6: eventos y resumen
 
 <img src="capturas/e-ej5-ej6.png" alt="El contador, el nivel, los correos que no coinciden y el resumen" width="600">
 
-[El contador y el nivel después de escribir, el error de los correos y el resumen de FormData.]
+Al escribir «aprender html y java», el contador muestra 20/200 caracteres y el nivel de JavaScript se actualiza a 8. Los correos son diferentes y se muestra el aviso mediante `setCustomValidity()`. Al pulsar «Ver resumen», `FormData` muestra los nueve datos del formulario.
 
 ## Reflexión
 
-[De 5 a 8 líneas: ¿qué ganas validando con JavaScript en vez de dejarlo al navegador? ¿Por qué ni una ni otra bastan sin validar también en el servidor? ¿Qué pasa con `this` si el manejador del submit es una flecha?]
+Con JavaScript puedo personalizar los mensajes de error y mostrarlos debajo de cada campo.
+También puedo comparar dos campos, como los correos, y actualizar los avisos mientras se escribe.
+La validación HTML es sencilla y el navegador la realiza automáticamente.
+Ninguna de las dos basta porque el usuario puede modificar el código desde el navegador.
+Por eso hay que comprobar también los datos en el servidor.
+En una función flecha, `this` conserva el valor de su contexto exterior y no se vincula al formulario; por eso uso `e.target` o la constante `form`.
 
 ## Fuentes
 
-- [Título de la página](https://enlace-a-la-fuente)
+- Apuntes del Tema 8 de Desarrollo Web en Entorno Cliente: Interacción con el usuario.
+- Plantilla de la tarea 8 facilitada por el profesor.
 
 ## Uso de IA
 
-[Si has usado IA: qué herramienta, para qué y qué hiciste después con su respuesta. Si no la has usado, borra este apartado.]
+He utilizado ChatGPT para completar el código de la plantilla y preparar el README a partir de los apuntes. Después he probado el formulario en mi equipo con Live Server, he comprobado los resultados de los ejercicios y he realizado y sustituido las cinco capturas. Este readme fue generado con la IA entero para ayudarme 
