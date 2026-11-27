@@ -1,5 +1,5 @@
 /*
-  Tarea 8 · DWEC · [Tu nombre y apellidos]
+  Tarea 8 · DWEC · Jonatan Carvajal Reynaga
   Formulario de inscripción.
 
   Cómo usar esta plantilla:
@@ -31,10 +31,18 @@ function mostrarError(campo, mensaje) {
 }
 
 function quitarError(campo) {
-  // TODO: lo contrario de mostrarError(): quita "is-invalid" al campo, vacía su .invalid-feedback
+  // lo contrario de mostrarError(): quita "is-invalid" al campo, vacía su .invalid-feedback
   //       y quítale "d-block".
   //       Ojo con los radio: el error es de todo el grupo. Si campo.type es "radio", quita "is-invalid"
   //       a todos los de su grupo: form.querySelectorAll(`[name="${campo.name}"]`).
+  if (campo.type === "radio") {
+    form.querySelectorAll(`[name="${campo.name}"]`).forEach((radio) => radio.classList.remove("is-invalid"));
+  } else {
+    campo.classList.remove("is-invalid");
+  }
+  const aviso = campo.closest(".mb-3").querySelector(".invalid-feedback");
+  aviso.textContent = "";
+  aviso.classList.remove("d-block");
 }
 
 
@@ -44,17 +52,30 @@ function quitarError(campo) {
 
 // El texto de cada campo obligatorio cuando está vacío. La clave es el name (o el id, si no tiene name)
 const OBLIGATORIOS = {
-  nombre: "Escribe tu nombre y apellidos."
-  // TODO: email, email2, nacimiento, modalidad, taller y condiciones
+  nombre: "Escribe tu nombre y apellidos.",
+  // email, email2, nacimiento, modalidad, taller y condiciones
+  email: "Introduce tu correo electrónico.",
+  email2: "Repite el correo electrónico.",
+  nacimiento: "Introduce tu fecha de nacimiento.",
+  modalidad: "Selecciona una modalidad.",
+  taller: "Selecciona un taller.",
+  condiciones: "Debes aceptar las condiciones."
 };
 
 function mensajeDe(campo) {
-  // TODO: mira campo.validity y devuelve el texto que toque:
+  // mira campo.validity y devuelve el texto que toque:
   //       · valueMissing → OBLIGATORIOS[campo.name || campo.id]
   //       · typeMismatch → el de un correo mal escrito
   //       · tooShort → «Escribe al menos N caracteres.» (campo.minLength)
   //       · patternMismatch, rangeUnderflow o rangeOverflow → campo.title
   //       · customError → campo.validationMessage (el de setCustomValidity)
+  const estado = campo.validity;
+  if (estado.valueMissing) return OBLIGATORIOS[campo.name || campo.id];
+  if (estado.typeMismatch) return "Introduce un correo electrónico válido.";
+  if (estado.tooShort) return `Escribe al menos ${campo.minLength} caracteres.`;
+  if (estado.patternMismatch || estado.rangeUnderflow || estado.rangeOverflow) return campo.title;
+  if (estado.customError) return campo.validationMessage;
+  return campo.validationMessage;
 }
 
 
@@ -64,12 +85,28 @@ function mensajeDe(campo) {
 // ============================================================
 
 form.addEventListener("submit", (e) => {
-  // TODO 1: e.preventDefault(), para que no se envíe todavía.
-  // TODO 2: coge todos los campos: e.target.querySelectorAll("input, select, textarea").
-  // TODO 3: recórrelos con forEach. Si campo.checkValidity() es true, quitarError(campo);
+  // e.preventDefault(), para que no se envíe todavía.
+  // coge todos los campos: e.target.querySelectorAll("input, select, textarea").
+  // recórrelos con forEach. Si campo.checkValidity() es true, quitarError(campo);
   //         si no, mostrarError(campo, mensajeDe(campo)) y apúntate el primero que falla.
-  // TODO 4: si alguno ha fallado, pon el foco en el primero (focus()) y no sigas (return).
-  // TODO 5: si todo está bien, envíalo de verdad: e.target.submit().
+  // si alguno ha fallado, pon el foco en el primero (focus()) y no sigas (return).
+  // si todo está bien, envíalo de verdad: e.target.submit().
+  if (!form.noValidate) return;
+  e.preventDefault();
+  let primero = null;
+  e.target.querySelectorAll("input, select, textarea").forEach((campo) => {
+    if (campo.checkValidity()) {
+      quitarError(campo);
+    } else {
+      mostrarError(campo, mensajeDe(campo));
+      if (primero === null) primero = campo;
+    }
+  });
+  if (primero !== null) {
+    primero.focus();
+    return;
+  }
+  e.target.submit();
 });
 
 
