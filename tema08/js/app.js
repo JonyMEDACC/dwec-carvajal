@@ -93,6 +93,7 @@ form.addEventListener("submit", (e) => {
   // si todo está bien, envíalo de verdad: e.target.submit().
   if (!form.noValidate) return;
   e.preventDefault();
+  comprobarCorreos();
   let primero = null;
   e.target.querySelectorAll("input, select, textarea").forEach((campo) => {
     if (campo.checkValidity()) {
@@ -114,27 +115,74 @@ form.addEventListener("submit", (e) => {
 // Ejercicio 5 · Eventos de los campos
 // ============================================================
 
-// TODO: el contador de la textarea: con el evento "input" de #comentarios, escribe en #contador
+// el contador de la textarea: con el evento "input" de #comentarios, escribe en #contador
 //       cuántos caracteres lleva (value.length).
+document.querySelector("#comentarios").addEventListener("input", (e) => {
+  document.querySelector("#contador").textContent = e.target.value.length;
+});
 
-// TODO: el nivel: con el evento "input" de #nivel, escribe su valor en #valorNivel.
+// el nivel: con el evento "input" de #nivel, escribe su valor en #valorNivel.
+document.querySelector("#nivel").addEventListener("input", (e) => {
+  document.querySelector("#valorNivel").value = e.target.value;
+});
 
-// TODO: comprobarCorreos(): si #email2 no está vacío y no coincide con #email, ponle un error propio con
+// comprobarCorreos(): si #email2 no está vacío y no coincide con #email, ponle un error propio con
 //       setCustomValidity("Los dos correos no coinciden."); si coincide, quítaselo con setCustomValidity("").
 //       Llámala en el evento "input" de los dos correos y también al empezar la validación del submit.
+const email = document.querySelector("#email");
+const email2 = document.querySelector("#email2");
 
-// TODO: que el error desaparezca en cuanto se corrige: a cada campo, un "input" que llame a quitarError()
+function comprobarCorreos() {
+  if (email2.value !== "" && email2.value !== email.value) {
+    email2.setCustomValidity("Los dos correos no coinciden.");
+    if (form.noValidate) mostrarError(email2, mensajeDe(email2));
+  } else {
+    email2.setCustomValidity("");
+    if (email2.checkValidity()) quitarError(email2);
+  }
+}
+
+email.addEventListener("input", () => comprobarCorreos());
+email2.addEventListener("input", () => comprobarCorreos());
+
+// que el error desaparezca en cuanto se corrige: a cada campo, un "input" que llame a quitarError()
 //       si campo.checkValidity() ya es true.
+form.querySelectorAll("input, select, textarea").forEach((campo) => {
+  campo.addEventListener("input", (e) => {
+    if (e.target.checkValidity()) quitarError(e.target);
+  });
+});
 
-// TODO: con el evento "reset" del formulario, quita los errores y vuelve a poner el contador a 0 y el nivel a 5.
+// con el evento "reset" del formulario, quita los errores y vuelve a poner el contador a 0 y el nivel a 5.
+form.addEventListener("reset", () => {
+  email2.setCustomValidity("");
+  form.querySelectorAll("input, select, textarea").forEach((campo) => quitarError(campo));
+  document.querySelector("#contador").textContent = "0";
+  document.querySelector("#valorNivel").value = "5";
+});
 
 
 // ============================================================
 // Ejercicio 6 · Resumen con FormData
 // ============================================================
 
-// TODO: con el evento "click" de #verResumen:
+// con el evento "click" de #verResumen:
 //       · const datos = new FormData(form);
 //       · recórrelo con for (const [campo, valor] of datos) y pinta un <li class="list-group-item"> por par
 //         en #resumen (createElement y textContent; si el valor está vacío, «(vacío)»);
 //       · escribe en #avisoResumen cuántos datos hay y por qué falta «Repite el correo».
+
+document.querySelector("#verResumen").addEventListener("click", () => {
+  const datos = new FormData(form);
+  const resumen = document.querySelector("#resumen");
+  resumen.textContent = "";
+  let cantidad = 0;
+  for (const [campo, valor] of datos) {
+    const li = document.createElement("li");
+    li.className = "list-group-item";
+    li.textContent = campo + ": " + (valor === "" ? "(vacío)" : valor);
+    resumen.append(li);
+    cantidad++;
+  }
+  document.querySelector("#avisoResumen").textContent = cantidad + " datos. Repite el correo no aparece porque no tiene name.";
+});
